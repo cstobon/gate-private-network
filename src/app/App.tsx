@@ -8,35 +8,11 @@ import * as React from 'react';
 
 const GALLERY_IMAGES = [
   {
-    url: "./images/Oracle_VM_1.jpeg",
-    caption: "VirtualBox Configuraciones",
+    url: "./images/Diagrama_red.jpg",
+    caption: "Diagrama de red",
     author: "",
   },
-  {
-    url: "./images/Oracle_VM_2.jpeg",
-    caption: "VirtualBox Configuraciones",
-    author: "",
-  },
-  {
-    url: "./images/Oracle_VM_3.jpeg",
-    caption: "VirtualBox Configuraciones",
-    author: "",
-  },
-  {
-    url: "./images/Oracle_VM_4.jpeg",
-    caption: "GRUB",
-    author: "",
-  },
-  {
-    url: "./images/Oracle_VM_5.jpeg",
-    caption: "Kernel panic al arrancar la máquina virtual",
-    author: "",
-  },
-  {
-     url: "./images/Oracle_VM_6.jpeg",
-    caption: "Jerarquía de directorios en la imagen ISO",
-    author: "",
-  },
+  
 ];
 
 const INFO = {
@@ -45,8 +21,8 @@ const INFO = {
   student: "Edgar Tobón Sosa",
   studentId: "",
   teacher: "Luis Gerardo de la Fraga",
-  date: "Lunes 18 de Mayo, 2026",
-  assignment: "Tarea 1: Hacer el disco ISO ejecutable con el núcleo de Linux y arrancarlo desde Virtualbox.",
+  date: "Miercoles 27 de Mayo, 2026",
+  assignment: "Tarea 2: Una puerta y una máquina cliente en una red interna",
   institution: " Maestría en Ciencias de la Computación · CINVESTAV",
 };
 
@@ -116,218 +92,421 @@ export default function App() {
         <section className="space-y-4">
           <h2>Resumen</h2>
           <p className="text-muted-foreground leading-relaxed">
-            En el presente reporte se detalla el procedimiento para la configuración y construcción de un sistema
-            operativos Linux mínimo ejecutable a partir de una distribución base Debian GNU/Linux.  
+            El objetivo principal de la práctica es diseñar una topología de red con las siguientes características:
+
+            <ul className="list-disc list-inside mt-2">
+              <li>Una máquina puerta: Equipada con dos tarjetas de red, una configurada en modo NAT y otra en Red interna.</li>
+              <li>Una máquina cliente: La cual solo cuenta con una tarjeta de red interna.</li>
+            </ul>
+
           </p>
         </section>
 
-        {/* Introduction */}
+        {/* BusyBox */}
         <section className="space-y-4">
-          <h2>Introducción</h2>
+          <h2>BusyBox</h2>
           <p className="text-muted-foreground leading-relaxed">
-           El estandar de jerarquias de archivos (FHS) en sistemas operativos basados en Unix define estructuras
-           estrictas para garantizar la portabilidad y estabilidad del software. <br />
-
-           Dentro de esta jerarquía, el directorio 
-           <code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">/boot</code> destaca como el espacio crítico 
-           que aloja a los elementos de software indispensables para inicializar la máquina antes de montar el sistema de archivos
-           raiz definitivo. Comprender el acomplamientos entre firmware de la placa base (BIOS/UEFI), el gestor de arranque y el núcleo
-           de ejecución es fundamental para configurar un sistema operativo Linux mínimo y funcional.
+           Utilizamos BusyBox para nuestro sistema mínimo debido a su capacidad para proporcionar una amplia gama de utilidades de línea de comandos en un solo ejecutable compacto, lo que lo hace ideal para sistemas con recursos limitados. BusyBox incluye herramientas esenciales para la administración del sistema, la manipulación de archivos, la red y otras funciones básicas, lo que nos permite crear un entorno funcional y eficiente sin necesidad de instalar paquetes adicionales. Además, su compatibilidad con múltiples arquitecturas y su facilidad de integración lo convierten en una opción popular para sistemas embebidos y distribuciones Linux personalizadas.
           </p>
-        </section>
 
-        {/* Development Environment */}
+          <p className="text-muted-foreground leading-relaxed">
+            Para realizar la configuración de BusyBox y realizar los cambios en la interfaz grafica es necesario ejecutar el siguiente comdando:
+          </p>
+
+          <CommandExplainer
+            title="BusyBox Configuración"
+            command="make menuconfig"
+            output=""
+            explanation="Ejecuta el comando make menuconfig para configurar las opciones de compilación de BusyBox, permitiendo seleccionar las utilidades y características que se incluirán en la imagen del sistema mínimo."
+          />
+
+          Ya que realizamos las configuraciones en nuestro BusyBox guardamos los cambios y proseguimos a ejecutar los siguientes comandos.
+
+          <CommandExplainer
+            title="BusyBox Configuración"
+            command="make -j"
+            output=""
+            explanation="Realiza la compilación de BusyBox utilizando múltiples núcleos del procesador para acelerar el proceso, generando el ejecutable con las opciones configuradas previamente."
+          />
+
+          <CommandExplainer
+            title="BusyBox Configuración"
+            command="make install CONFIG_PREFIX=/home/etobon-cs/Developer/Seguridad/SMin"
+            output=""
+            explanation="Realiza la instalación de BusyBox en el directorio especificado por CONFIG_PREFIX, en este caso ./SMin, creando la estructura de directorios y copiando los archivos necesarios para el sistema mínimo."
+          />
+
+        </section>
+   
+
+        {/* ls */}
 
         <section className="space-y-4">
-          <h2>Entorno de desarrollo (Arquitectura y SO)</h2>
+          <h2>Dependencias comando ls</h2>
           <p className="text-muted-foreground leading-relaxed">
-            Para conocer la infraestructura de computo y el SO se realizó la llamada al comando:
+            Ya que realizamos la instalación de BusyBox, el comando <code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">ls</code> no funciona correctamente debido a que no se cuenta con las dependencias necesarias para su ejecución, por lo que necesitamos es copiar estas bibliotecas a nuestro sistema mínimo. 
+            Para ello necesitamos identificar cuales son las dependencias requeridas por el comando, esto los sabremos ubicandos en la carpeta <code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">bin</code> del sistema mímino y ejecutar el siguiente comando:
           </p>
         </section>
 
           <CommandExplainer
-            title="Información del sistema"
-            command="unanme -a"
-            output="Linux etoboncs-dell 6.12.86-1 #1 SMP PREEMPT_DYNAMIC Debian 6.12.86-1 (2026-05-08)x86_64 GNU/Linux"
-            explanation="La salida indica el identificador del host (etoboncs-dell), núcleo del sistema operativo (Kernel linux 6.12.86-1), Distribución base (Debian 6.12.86-1), arquitectura de Hardware (x86_64)."
+            title="Dependencias comando ls"
+            command="ldd ls"
+            output="linux-vdso.so.1 (0x00007fada5600000)
+libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007fada53fc000)
+libresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x00007fada53ea000)
+libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fada51f6000)
+/lib64/ld-linux-x86-64.so.2 (0x00007fada5602000)"
+            explanation="El comando ldd ls muestra las dependencias del comando ls, indicando que requiere las bibliotecas libm.so.6, libresolv.so.2, libc.so.6 y el cargador dinámico ld-linux-x86-64.so.2 para su ejecución correcta."
           />
 
-          {/* Directories */}
-        <section className="space-y-4">
-          <h2>Organización de directorios</h2>
           <p className="text-muted-foreground leading-relaxed">
-            Para la creación de la imagen ISO se optó por la distribución de archivos y directorios estándar de Debian GNU/Linux, con una estructura jerárquica que incluye:
-            <ul className="list-disc list-inside mt-2">
-              <li><code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">iso</code></li>
-              <li><code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">iso/boot</code></li>
-              <li><code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">iso/boot/grub</code> </li>
-            </ul>
-           
+            Ya que conocemos las dependencias del comando ls, hay que replicar como se encuentran en el sistema anfitrión, para ello se generaron las siguientes carpetas dentro del sistema mínimo:
+            <code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">lib/x86_64-linux-gnu</code> y <code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">lib64</code>, posteriormente se copiaron las dependencias a cada carpeta respectivamente.
+          </p>
+
+          {/* Dev */}
+        <section className="space-y-4">
+          <h2>Directorio Dev</h2>
+          <p className="text-muted-foreground leading-relaxed">
+             Necesitamos crear el directorio <code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">dev</code> dentro de nuestro sistema mínimo, este directorio es esencial para el funcionamiento del sistema operativo ya que contiene los archivos de dispositivo que permiten la comunicación con el hardware y otros recursos del sistema.
+          </p>
+
+          <p>
+            Es necesario crear ciertos archivos dentro del directorio <code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">dev</code> para ello se realizo el siguiente script que se encarga de generar los archivos de manera automatica. Este script valida
+            que se ejecute con el usuario root y se almacene dentro del sistema mínimo.
           </p>
         </section>
 
-        {/* Kernel */}
+                   {/* grub.cfg block */}
+          <ContentBlock
+            type="shell"
+            title="genrate_devf.sh"
+            caption=""
+            code={`#!/bin/bash
+
+DIRECTORIO="dev"
+
+if [ "$EUID" -ne 0 ]; then
+	echo "Error: Ejecuta el script en modo super usuario"
+	exit 1
+fi
+
+if [ ! -d "$DIRECTORIO" ]; then
+	echo "Error: Carpeta 'dev' no encontrada"
+	exit 1
+fi
+
+echo "Limpiando la carptera dev..."
+rm -rf dev/*
+
+echo "Creando nodos de hardware esenciales (console, null, mem)"
+
+mknod -m 644 dev/console c 5 1
+mknod -m 666 dev/null c 1 3
+mknod -m 644 dev/mem c 1 1
+
+echo "Creando enlaces"
+ln -s /proc/self/fd dev/fd
+ln -s /proc/self/fd/0 dev/stdin
+ln -s /proc/self/fd/1 dev/stdout
+ln -s /proc/self/fd/2 dev/stderr
+
+mknod -m 644 dev/tty c 5 0
+mknod -m 644 dev/tty0 c 4 0
+mknod -m 644 dev/tty1 c 4 1
+mknod -m 644 dev/tty2 c 4 2
+mknod -m 644 dev/tty3 c 4 3
+
+echo "Archivos creados con exito"
+
+ls -l dev
+`}
+          />
+       
+
+
+        {/* etc */}
         <section className="space-y-4">
-          <h2>Kernel</h2>
+          <h2>Directorio etc</h2>
           <p className="text-muted-foreground leading-relaxed">
-            El análisis exploratorio del directorio /boot reveló la coexistencia de múltiples versiones de kernels (ej. 6.12.73 y 6.12.86), 
-            lo cual constituye una directiva de redundancia y tolerancia a fallos nativa de Debian, para nuestro sistema mínimo se optó por conservar únicamente la versión 6.12.86-1:
-            <code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">vmlinuz-6.12.86+deb13-amd64 .</code> 
+              Para nuestra práctica copiaremos el contenido del directorio <code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">etc</code> proporcionado en el curso, este directorio ya contiene los archivos necesarios para el funcionamineto del sistema mínimo. 
+              Sin embargo es necesario realizar cambios para los siguientes archivos: 
+
+              <ul className="list-disc list-inside mt-2">
+                <li><code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">etc/group</code></li>
+                <li><code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">etc/passwd</code></li>
+                <li><code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">etc/rc.sh</code></li>
+              </ul>
+          </p>
+        </section>      
+
+        {/* etc/group */}
+        <section className="space-y-4">
+          <h2>group</h2>
+          <p className="text-muted-foreground leading-relaxed">
+           En este archivo es donde se encuentra la configuración de nuestros usuarios y grupos, es por esta razón que el cambio que se hizo
+           fue cambiar el nombre de usuario a <code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">edgar</code> con el grupo <code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">1000</code>, esto con el fin de personalizar nuestro sistema mínimo.
           </p>
         </section>
+
 
         <CommandExplainer
-            title="Copia del kernel"
-            command="cp /boot/vmlinuz-6.12.86+deb13-amd64 ."
-            output=""
-            explanation="Dentro del directorio iso/boot se copió el kernel de Linux versión 6.12.86-1."
-          />        
-
-        {/* GRUB */}
-        <section className="space-y-4">
-          <h2>grub-mkrescue</h2>
-          <p className="text-muted-foreground leading-relaxed">
-           Para arrancar el sistema haremos uso del comando <code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">grub-mkrescue</code> para localizar
-           el archivo binario ejecutable asociado al comando podemos utilizar which: 
-          </p>
-        </section>
-
-        <CommandExplainer
-            title="Comando which"
-            command="which grub-mkrescue"
-            output="/usr/bin/grub-mkrescue"
-            explanation="Retorna la ubicación del ejecutable de grub-mkrescue, el cual se encuentra en /usr/bin/grub-mkrescue."
+            title="Archivo group"
+            command="cat group"
+            output="root:x:0:
+daemon:x:1:
+bin:x:2:
+sys:x:3:
+adm:x:4:
+tty:x:5:
+edgar:x:1000:"
+            explanation="Retorna el contenido del archivo group, donde se puede observar la configuración de los grupos del sistema, incluyendo el usuario personalizado 'edgar' con el ID 1000."
           />       
 
-          {/* i386-pc */}
+          {/* etc/passwd */}
           <section className="space-y-4">
-          <h2>i386-pc</h2>
+          <h2>passwd</h2>
           <p className="text-muted-foreground">
-            Debido a que los nuevos arrancadores utilizan el estandar EFI en lugar del antiguo sistema BIOS,
-            no existe la carpeta <code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">i386-pc</code> y en
-            su lugar se encuentra la carpeta <code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">x86_64-efi</code>, por lo
-            que se tuvo que descargar los archivos con el siguiente comando:
+            La configuración del archivo <code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">passwd</code> se modificó para cambiar el nombre de usuario a <code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">edgar</code> con el ID de usuario 1000, esto con el fin de personalizar nuestro sistema mínimo y permitir la autenticación de este usuario en el sistema. 
+            Otro cambió importante que se realizó fue que se asigno una nueva contraseña cifrada para el usuario root, esto se realizo con el comando <code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">openssl passwd -6</code>, el cual genera una contraseña cifrada utilizando el algoritmo de hash SHA-512, proporcionando una mayor seguridad para la contraseña del usuario root en nuestro sistema mínimo.
           </p> 
 
           <CommandExplainer
-            title="Instlación i386-pc"
-            command="sudo apt install grub-pc-bin"
-            output=""
-            explanation="Instala el paquete grub-pc-bin que contiene los archivos necesarios para el arranque en modo BIOS (i386-pc)."
+            title="Archivo passwd"
+            command="cat passwd"
+            output="root:$6$6yGS10XK8N5mlNKW$dSbTFf11wzxP3NnM/VmEQlNUxQ71TAItZkKHFnu3b1/S7lpPFfvnL.RMt/NMkxyR9RIrihgZXAQt7VDj2lAK8.:0:0:root:/:/bin/ash
+daemon::1:1:daemon:/usr/sbin:/usr/sbin/nologin
+bin::2:2:bin:/bin:/usr/sbin/nologin
+edgar::1000:1000:Edgar Tobón Sosa,,,:/:/bin/ash"
+            explanation="La salida del comando cat passwd muestra el contenido del archivo passwd, donde se puede observar la configuración de los usuarios del sistema, incluyendo el usuario 'edgar' con el ID 1000 y la contraseña cifrada para el usuario root. También se puede observar el shell /bin/ash ya que este es compatible con BusyBox."
           />  
 
           </section>
 
-        {/* haceImagen.sh */}
+        {/* rc.sh */}
          <section className="space-y-4">
-          <h2>haceImagen.sh</h2>
-          <p className="text-muted-foreground">
-            Ya que contamos con la carpeta <code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">i386-pc</code> ya podemos crear el archivo 
-            <code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">haceImagen.sh</code>  que se encargará de generar la imagen ISO con el siguiente contenido:
+          <h2>rc.sh</h2>
+          <p className="text-muted-foreground">            
+            El archivo <code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">rc.sh</code> es un script de inicio que se ejecuta durante el proceso de arranque del sistema mínimo, este script se encarga de configurar el entorno del sistema, iniciar servicios esenciales y preparar el sistema para su uso. 
+            Los cambios que realizamos en este archivo tuvieron como objetivo de implementar las librerias de virtio dentro del sistema mínimo. Estas librerias son las siguientes: 
+
+            <ul className="list-disc list-inside mt-2">
+              <li><code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">/sbin/insmod failover.ko</code></li>
+              <li><code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">/sbin/insmod net_failover.ko</code></li>
+              <li><code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">/sbin/insmod virtio_net.ko</code></li>
+            </ul>
           </p> 
+
+          <p className="text-muted-foreground">
+             Estos archivos los guardaremos dentro de la siguiente ruta de nuestro sistema mínimo <code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">lib/modules/6.12.88+deb13-amd64</code>.
+             Para Debian 13 algunas de las librerias de virtio ya vienen incluidas en el kernel, sin embargo es necesario agregar las librerias de failover y net_failover para que la máquina cliente pueda tener acceso a internet a través de la máquina puerta.
+          </p>
           </section>
 
-            {/* Shell-only block */}
-          <ContentBlock
-            type="shell"
-            title="haceImagen.sh"
-            caption=""
-            code={`# Generar imagen ISO con grub-mkrescue
-grub-mkrescue -d /usr/lib/grub/i386-pc -o ImagenLinux.iso iso`}
-          />
 
           {/* grub.cfg */}
           <section className="space-y-4">
           <h2>grub.cfg</h2>
           <p className="text-muted-foreground">
-            Copiamos el archivo <code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">grub.cfg</code> al directorio 
-            <code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">iso/boot/grub</code>:
+            Antes de generar la imagen ISO es necesario configurar el gestor de arranque GRUB. El archivo de configuración de GRUB, llamado <code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">grub.cfg</code> el cual tendra la siguiente contenido:
           </p> 
           </section>
 
-          <CommandExplainer
-            title="Copia de grub.cfg"
-            command="cp /boot/grub/grub.cfg ."
-            output=""
-            explanation="Copia el archivo de configuración de GRUB al directorio iso/boot/grub para que sea incluido en la imagen ISO."
-          />  
 
-          <p className="text-muted-foreground">
-            Ahora hay que realizar cambios sobre el archivo grub.cfg de tal forma que quede con el siguiente contenido:
-          </p> 
-
-             {/* grub.cfg block */}
-          <ContentBlock
-            type="shell"
+  <CommandExplainer
             title="grub.cfg"
-            caption=""
-            code={`#
+            command="cat grub.cfg"
+            output="#
 # DO NOT EDIT THIS FILE
 #
 # It is automatically generated by grub-mkconfig using templates
 # from /etc/grub.d and settings from /etc/default/grub
 #
+
 menuentry 'Mi Sistema Minimo' {
-echo 'Loading Linux 6.12.86+deb13-amd64 ...'
-linux /boot/vmlinuz-6.12.86+deb13-amd64 ro quiet
-# echo 'Loading initial ramdisk ...'
-# initrd /boot/initrd.img-6.12.86+deb13-amd64
-}`}
-          />
 
-          <p className="text-muted-foreground">
-            Ya que modificamos el archivo <code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">grub.cfg</code> ahora podemos generar la imagen ISO ejecutable con el comando:
-          </p> 
+		echo	'Loading Linux 6.12.88+deb13-amd64 ...'
+		linux	/boot/vmlinuz-6.12.88+deb13-amd64 root=/dev/mem ro  quiet
+		# echo	'Loading initial ramdisk ...'
+		initrd	/boot/imagen.cpio.gz
+}"
+            explanation="La salida del comando cat grub.cfg muestra el contenido del archivo grub.cfg, donde se puede observar la configuración del gestor de arranque GRUB para el sistema mínimo, incluyendo la entrada de menú 'Mi Sistema Minimo' que carga el kernel Linux 6.12.88+deb13-amd64 y el initrd imagen.cpio.gz."
+          />  
 
-           <CommandExplainer
-            title="haceImagen.sh"
-            command="sh haceImagen.sh"
-            output="etobon-cs@etoboncs-dell:~/Developer/Seguridad$ sh haceImage.sh 
-xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
-
-Drive current: -outdev 'stdio:ImagenLinux.iso'
-Media current: stdio file, overwriteable
-Media status : is blank
-Media summary: 0 sessions, 0 data blocks, 0 data, 68.4g free
-Added to ISO image: directory '/'='/tmp/grub.OjhCCO'
-xorriso : UPDATE :       338 files added in 1 seconds
-Added to ISO image: directory '/'='/home/etobon-cs/Developer/Seguridad/iso'
-xorriso : UPDATE :       342 files added in 1 seconds
-xorriso : NOTE : Copying to System Area: 512 bytes from file '/usr/lib/grub/i386-pc/boot_hybrid.img'
-ISO image produced: 10974 sectors
-Written to medium : 10974 sectors at LBA 0
-Writing to 'stdio:ImagenLinux.iso' completed successfully."
-            explanation="Ejecuta el script haceImagen.sh para generar la imagen ISO llamada ImagenLinux.iso utilizando grub-mkrescue con los archivos y configuraciones especificados."
-          />
-
-
-
-        {/* Virtual Box Environment */}
+           {/* Imagen ISO*/}
           <section className="space-y-4">
-          <h2>Virtual Box</h2>
+          <h2>Imagen ISO</h2>
           <p className="text-muted-foreground">
-            Probaremos la imagen ISO generada en un entorno de máquina virtual utilizando VirtualBox. 
-            A contición se muestra un video de la ejecución de la máquina virtual arrancando desde la imagen ISO creada, mostrando el proceso de arranque y la pantalla de bienvenida del sistema operativo Linux mínimo. 
+            Para generar las imagenes ISO para cada máquina se generaron dos scripts, uno para la máquina Puerta y otra para la máquina Cliente, estos scripts se encargan de generar la imagen ISO utilizando el comando grub-mkrescue, el cual crea una imagen ISO de arranque a partir de los archivos y configuraciones especificados.
+          </p> 
+          </section>
+
+          <CommandExplainer
+            title="grub.cfg Puerta"
+            command="cat grub.cfg ."
+            output="cd SMinPuerta
+sudo find . -print |cpio -o -v -H newc > ../imagen.cpio
+cd ..
+
+rm -f ./iso/boot/imagen.cpio.gz
+mv imagen.cpio iso/boot
+gzip ./iso/boot/imagen.cpio
+
+rm -f ImagenLinux.iso
+grub-mkrescue -o ImagenPuerta.iso -d /usr/lib/grub/i386-pc iso
+echo Ok!"
+            explanation="El comando cat grub.cfg muestra el contenido del archivo grub.cfg, el cual contiene la configuración del gestor de arranque GRUB para la máquina puerta."
+          />  
+
+              <CommandExplainer
+            title="grub.cfg Cliente"
+            command="cat grub.cfg ."
+            output="cd SMinCliente
+sudo find . -print |cpio -o -v -H newc > ../imagen.cpio
+cd ..
+
+rm -f ./iso/boot/imagen.cpio.gz
+mv imagen.cpio iso/boot
+gzip ./iso/boot/imagen.cpio
+
+rm -f ImagenLinux.iso
+grub-mkrescue -o ImagenCliente.iso -d /usr/lib/grub/i386-pc iso
+echo Ok"
+            explanation="El comando cat grub.cfg muestra el contenido del archivo grub.cfg, el cual contiene la configuración del gestor de arranque GRUB para la máquina cliente."
+          /> 
+
+          
+
+   {/* Ejecutando el SMin */}
+          <ContentBlock
+            type="video"
+            title="Arranque de la máquina virtual con la imagen ISOPuerta "
+            src="./videos/sistema_minimo.mp4"
+            isEmbed
+            caption="Video demostrativo del arranque de la máquina virtual utilizando la imagen ISO de la máquina puerta con BusyBox, mostrando el proceso de arranque y la pantalla de bienvenida del sistema operativo Linux mínimo."
+          />
+
+         
+
+
+
+        {/* Configuración de Red */}
+          <section className="space-y-4">
+          <h2>Configuración de Red Puerta</h2>
+          <p className="text-muted-foreground">
+            Para la configuración de la red de la máquina puerta, se utilizó el archivo <code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">rc.sh</code>. La maquina puerta cuenta con dos interfaces de red, una configurada en modo NAT y otra en Red interna.:
           </p> 
           </section>
 
 
-      {/* Single video block */}
+  <ContentBlock
+            type="shell"
+            title="rc.sh Puerta"
+            caption=""
+            code={`#!/bin/sh
+
+echo "Hola este 27 de mayo de 2026!"
+echo "Sistema minimo Puerta"
+echo "Ok!"
+
+export LD_LIBRARY_PATH=/lib/x86_64-linux-gnu:/lib
+
+mount -t proc /proc proc
+
+# Para configurar el teclado en español
+loadkmap < /etc/esbin.map
+
+# Instalamos los módulos para usar la red
+echo "Instalando modulos de red..."
+cd lib/modules/6.12.88+deb13-amd64/
+
+#/sbin/insmod virtio.ko
+#/sbin/insmod virtio_ring.ko
+/sbin/insmod failover.ko
+/sbin/insmod net_failover.ko
+/sbin/insmod virtio_net.ko
+#/sbin/insmod virtio_pci.ko
+
+# eth0
+ip link set lo up
+ip link set eth0 up
+ip addr add 10.0.2.11/24 dev eth0
+ip route add default via 10.0.2.2
+
+# eth1
+ip link set eth1 up
+ip addr add 192.168.1.10/24 dev eth1`}
+          />
+
+
+<section className="space-y-4">
+          <h2>Configuración de Red Cliente</h2>
+          <p className="text-muted-foreground">
+            Para la configuración de la red de la máquina Cliente, se utilizó el archivo <code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">rc.sh</code>. La maquina cliente solo cuenta con una tarjeta de red interna, por lo que se configuró con la siguiente dirección IP <code className="px-1.5 py-0.5 rounded bg-muted text-sm font-mono">192.168.1.4/24</code>:
+          </p> 
+          </section>
+
+
+  <ContentBlock
+            type="shell"
+            title="rc.sh Cliente"
+            caption=""
+            code={`#!/bin/sh
+
+echo "Hola este 27 de mayo de 2026!"
+echo "El sistema mínimo Cliente está inicializado"
+echo "Ok!"
+
+export LD_LIBRARY_PATH=/lib/x86_64-linux-gnu:/lib
+
+mount -t proc /proc proc
+
+# Para configurar el teclado en español
+loadkmap < /etc/esbin.map
+
+# Instalamos los módulos para usar la red
+echo "Instalando modulos de red..."
+cd lib/modules/6.12.88+deb13-amd64/
+
+#/sbin/insmod virtio.ko
+#/sbin/insmod virtio_ring.ko
+/sbin/insmod failover.ko
+/sbin/insmod net_failover.ko
+/sbin/insmod virtio_net.ko
+#/sbin/insmod virtio_pci.ko
+
+# Configuramos las tarjetas de red
+ip link set lo up
+ip link set eth0 up
+ip addr add 192.168.1.4/24 dev eth0
+ip route add default via 192.168.1.10 `}
+          />
+
+
+<section className="space-y-4">
+          <h2>Pruebas</h2>
+          <p className="text-muted-foreground">
+            El siguiente video muestra las pruebas de ping entre la máquina cliente y la máquina puerta, donde se puede observar que la máquina cliente tiene conectividad con la máquina puerta a través de la red interna. 
+            Al igual se muestra como la máquina puerta puede resolver nombres como 'google.com' o 'www.cinvestav.mx'.
+          </p> 
+          </section>
+
+   {/* Ejecutando el SMin */}
           <ContentBlock
             type="video"
-            title="Arranque de la máquina virtual con la imagen ISO"
-            src="./videos/sistema_minimo.mp4"
+            title="Arranque de la máquina virtual con la imagen ISOPuerta "
+            src="./videos/Pruebas.mp4"
             isEmbed
-            caption="Video demostrativo del arranque de la máquina virtual utilizando la imagen ISO generada con grub-mkrescue."
+            caption="Video demostrativo de las pruebas de conectividad entre la máquina cliente y la máquina puerta, mostrando el resultado del comando ping y la resolución de nombres desde la máquina puerta."
           />
-      
  
 
         {/* Image Gallery */}
         <section className="space-y-2">
 
         <p className="text-muted-foreground">
-            A continuación se presentan algunas imágenes donde se puede observar la configuración de la máquina virtual en VirtualBox, la estructura de directorios, el arranque del sistema operativo Linux mínimo.
+          A continuación se presenta un diagrama de la topología de red implementada.
           </p> 
 
           <ImageGallery images={GALLERY_IMAGES} title="" />
